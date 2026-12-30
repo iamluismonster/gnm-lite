@@ -1,0 +1,21 @@
+change: gnm-v4-lite-quickstart-tests
+mode: auto
+artifact_store: openspec
+current_phase: archive
+completed_phases:
+  - explore
+  - propose
+  - spec
+  - design
+  - tasks
+  - apply
+  - verify
+  - archive
+next_recommended: none
+artifacts:
+  exploration: openspec/changes/gnm-v4-lite-quickstart-tests/exploration.md
+  proposal: openspec/changes/gnm-v4-lite-quickstart-tests/proposal.md
+  spec: openspec/changes/gnm-v4-lite-quickstart-tests/specs/gnm-v4-lite-testing/spec.md
+  design: openspec/changes/gnm-v4-lite-quickstart-tests/design.md
+  tasks: openspec/changes/gnm-v4-lite-quickstart-tests/tasks.md
+  verify_report: openspec/changes/gnm-v4-lite-quickstart-tests/verify-report.md

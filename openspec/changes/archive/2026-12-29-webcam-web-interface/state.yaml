@@ -1,0 +1,23 @@
+change: webcam-web-interface
+mode: auto
+artifact_store: openspec
+current_phase: archive
+completed_phases:
+  - explore
+  - propose
+  - spec
+  - design
+  - tasks
+  - apply
+  - verify
+  - archive
+next_recommended: none
+artifacts:
+  exploration: openspec/changes/webcam-web-interface/exploration.md
+  proposal: openspec/changes/webcam-web-interface/proposal.md
+  specs:
+    - openspec/changes/webcam-web-interface/specs/webcam-web-interface/spec.md
+    - openspec/changes/webcam-web-interface/specs/webcam-architecture-docs/spec.md
+  design: openspec/changes/webcam-web-interface/design.md
+  tasks: openspec/changes/webcam-web-interface/tasks.md
+  verify_report: openspec/changes/webcam-web-interface/verify-report.md

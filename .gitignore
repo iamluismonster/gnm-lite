@@ -1,0 +1,21 @@
+# Local environments, caches, and machine-specific config
+.venv/
+.cache/
+.pytest_cache/
+.atl/
+__pycache__/
+*.py[cod]
+webcam_config.bat
+
+# Downloaded upstream sayakaaiart/gnm-v4-lite runtime & model files (restored by configure.bat)
+NOTICE
+README.ja.md
+config.json
+example.jpg
+preview.jpg
+predict.py
+refine.py
+requirements.txt
+licenses/
+*.onnx
+geometry.npz
