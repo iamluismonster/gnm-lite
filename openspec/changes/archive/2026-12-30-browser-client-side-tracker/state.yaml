@@ -1,0 +1,24 @@
+change: browser-client-side-tracker
+mode: auto
+artifact_store: openspec
+current_phase: archive
+completed_phases:
+  - explore
+  - propose
+  - spec
+  - design
+  - tasks
+  - apply
+  - verify
+  - archive
+next_recommended: none
+artifacts:
+  exploration: openspec/changes/browser-client-side-tracker/exploration.md
+  proposal: openspec/changes/browser-client-side-tracker/proposal.md
+  specs:
+    - openspec/changes/browser-client-side-tracker/specs/browser-onnx-pipeline/spec.md
+    - openspec/changes/browser-client-side-tracker/specs/browser-refiner-and-stabilizer/spec.md
+    - openspec/changes/browser-client-side-tracker/specs/browser-static-ui-and-hosting/spec.md
+  design: openspec/changes/browser-client-side-tracker/design.md
+  tasks: openspec/changes/browser-client-side-tracker/tasks.md
+  verify_report: openspec/changes/browser-client-side-tracker/verify-report.md

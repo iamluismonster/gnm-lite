@@ -4,36 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>GNM v4 Lite | Live Webcam Tracker</title>
-  <link rel="stylesheet" href="/static/styles.css">
-  <script type="module" src="/static/app.js"></script>
+  <title>GNM v4 Lite | Browser Webcam Tracker</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
+  <a href="#stage-section" class="skip-link visually-hidden">Skip to camera stage</a>
+
   <header class="app-header">
-    <h1>GNM v4 Lite Webcam Tracker</h1>
-    <p class="subtitle">Live 729-point facial landmarks and 3D head-pose estimation over local WebSocket inference.</p>
+    <h1>GNM v4 Lite Browser Tracker</h1>
+    <p class="subtitle">
+      100% client-side 729-point facial landmarks, 3D head/eye pose, and One-Euro stabilization via WebGPU &amp; ONNX Runtime Web.
+    </p>
   </header>
 
   <main class="workspace">
     <div id="error-banner" class="error-banner" role="status" aria-live="polite" hidden></div>
 
     <div class="layout-grid">
-      <section class="stage-section" aria-label="Camera preview and tracking overlay">
+      <section id="stage-section" class="stage-section" tabindex="-1" aria-label="Camera preview and tracking overlay">
         <div id="stage" class="stage" data-mirrored="true">
           <video id="webcam-video" autoplay playsinline muted aria-label="Live webcam video"></video>
           <canvas id="overlay-canvas" aria-hidden="true"></canvas>
           <div id="stage-placeholder" class="stage-placeholder">
-            <p>Camera is stopped. Select <strong>Start Camera</strong> to begin live tracking.</p>
+            <p>
+              Camera is stopped. Wait for models to finish initializing, then select
+              <strong>Start Camera</strong> to begin on-device tracking.
+            </p>
           </div>
         </div>
       </section>
 
       <aside class="controls-panel" aria-label="Tracker controls and telemetry">
+        <section class="panel-card" aria-labelledby="models-heading">
+          <h2 id="models-heading">Models &amp; Runtime</h2>
+
+          <div class="progress-group">
+            <div class="field-label-row">
+              <label id="progress-label" for="model-progress">Model Assets</label>
+              <span id="progress-percent" class="field-value">0%</span>
+            </div>
+            <progress id="model-progress" max="100" value="0" aria-labelledby="progress-label"></progress>
+            <p id="progress-status" class="field-hint" role="status" aria-live="polite">
+              Initializing worker…
+            </p>
+          </div>
+
+          <div class="field-group">
+            <label for="backend-select">Inference Backend</label>
+            <select id="backend-select">
+              <option value="auto" selected>Auto (WebGPU FP16 &rarr; WASM FP32)</option>
+              <option value="webgpu">WebGPU (FP16)</option>
+              <option value="wasm">WASM (FP32 CPU)</option>
+            </select>
+          </div>
+
+          <button id="clear-cache-btn" type="button" class="btn btn-secondary">
+            Clear Model Cache
+          </button>
+        </section>
+
         <section class="panel-card" aria-labelledby="controls-heading">
-          <h2 id="controls-heading">Controls</h2>
+          <h2 id="controls-heading">Camera &amp; Pipeline</h2>
 
           <div class="button-row">
-            <button id="toggle-camera-btn" type="button" class="btn btn-primary" aria-pressed="false">
+            <button id="toggle-camera-btn" type="button" class="btn btn-primary" aria-pressed="false" disabled>
               Start Camera
             </button>
             <button id="reset-tracker-btn" type="button" class="btn btn-secondary" disabled>
@@ -69,21 +104,6 @@
           </div>
 
           <div class="field-group">
-            <div class="field-label-row">
-              <label for="quality-range">JPEG Quality</label>
-              <span id="quality-value" class="field-value">92%</span>
-            </div>
-            <input
-              id="quality-range"
-              type="range"
-              min="0.50"
-              max="0.95"
-              step="0.01"
-              value="0.92"
-            >
-          </div>
-
-          <div class="field-group">
             <label for="fov-input">Diagonal FoV (degrees)</label>
             <span id="fov-hint" class="field-hint">Valid range: 20&deg;&ndash;120&deg; (default 60&deg;)</span>
             <input
@@ -100,7 +120,7 @@
         </section>
 
         <section class="panel-card" aria-labelledby="stabilizer-heading">
-          <h2 id="stabilizer-heading">Stabilization (Low-Pass Filter)</h2>
+          <h2 id="stabilizer-heading">Stabilization (One-Euro Filter)</h2>
 
           <div class="toggles-group">
             <label for="filter-enabled" class="checkbox-row">
@@ -122,10 +142,16 @@
           <div class="field-group">
             <div class="field-label-row">
               <label for="filter-min-cutoff">Min Cutoff (Hz)</label>
-              <span id="filter-min-cutoff-val" class="field-value">1.5 Hz</span>
+              <span id="filter-min-cutoff-val" class="field-value">1.50 Hz</span>
             </div>
-            <span class="field-hint">Lower = smoother still points; higher = less lag.</span>
-            <input id="filter-min-cutoff" type="range" min="0.2" max="10.0" step="0.1" value="1.5">
+            <input
+              id="filter-min-cutoff"
+              type="range"
+              min="0.05"
+              max="30"
+              step="0.05"
+              value="1.5"
+            >
           </div>
 
           <div class="field-group">
@@ -133,8 +159,14 @@
               <label for="filter-beta">Speed Slope (Beta)</label>
               <span id="filter-beta-val" class="field-value">0.020</span>
             </div>
-            <span class="field-hint">0.000 = pure fixed low-pass; higher = faster reaction to quick moves.</span>
-            <input id="filter-beta" type="range" min="0.00" max="0.20" step="0.005" value="0.020">
+            <input
+              id="filter-beta"
+              type="range"
+              min="0"
+              max="1"
+              step="0.005"
+              value="0.02"
+            >
           </div>
 
           <div class="field-group">
@@ -142,20 +174,53 @@
               <label for="filter-d-cutoff">Deriv. Cutoff (Hz)</label>
               <span id="filter-d-cutoff-val" class="field-value">1.0 Hz</span>
             </div>
-            <input id="filter-d-cutoff" type="range" min="0.5" max="5.0" step="0.1" value="1.0">
+            <input
+              id="filter-d-cutoff"
+              type="range"
+              min="0.1"
+              max="20"
+              step="0.1"
+              value="1.0"
+            >
           </div>
 
           <fieldset class="regions-fieldset">
-            <legend>Critical Point Groups (<span id="critical-count">122</span> pts)</legend>
+            <legend>
+              Critical Point Groups (<span id="critical-count">122</span> pts)
+            </legend>
             <div id="regions-list" class="regions-grid">
-              <label class="region-chip"><input type="checkbox" name="region" value="eyes" checked><span>Eyes (34)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="iris" checked><span>Iris (16)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="lips_inner" checked><span>Inner Lips (26)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="lips_outer" checked><span>Outer Lips (46)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="eye_surround"><span>Brows / Eye Surround (86)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="mouth_inner"><span>Inner Mouth / Tongue (66)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="ears"><span>Ears / Contour (30)</span></label>
-              <label class="region-chip"><input type="checkbox" name="region" value="face_base"><span>Cheeks, Nose &amp; Jaw (425)</span></label>
+              <label for="region-eyes" class="region-chip">
+                <input id="region-eyes" type="checkbox" name="region" value="eyes" checked>
+                <span>Eyes (34)</span>
+              </label>
+              <label for="region-iris" class="region-chip">
+                <input id="region-iris" type="checkbox" name="region" value="iris" checked>
+                <span>Iris (16)</span>
+              </label>
+              <label for="region-lips_inner" class="region-chip">
+                <input id="region-lips_inner" type="checkbox" name="region" value="lips_inner" checked>
+                <span>Inner Lips (26)</span>
+              </label>
+              <label for="region-lips_outer" class="region-chip">
+                <input id="region-lips_outer" type="checkbox" name="region" value="lips_outer" checked>
+                <span>Outer Lips (46)</span>
+              </label>
+              <label for="region-eye_surround" class="region-chip">
+                <input id="region-eye_surround" type="checkbox" name="region" value="eye_surround">
+                <span>Eye Surround &amp; Brows (86)</span>
+              </label>
+              <label for="region-mouth_inner" class="region-chip">
+                <input id="region-mouth_inner" type="checkbox" name="region" value="mouth_inner">
+                <span>Inner Mouth / Tongue (66)</span>
+              </label>
+              <label for="region-ears" class="region-chip">
+                <input id="region-ears" type="checkbox" name="region" value="ears">
+                <span>Ears / Side Contour (30)</span>
+              </label>
+              <label for="region-face_base" class="region-chip">
+                <input id="region-face_base" type="checkbox" name="region" value="face_base">
+                <span>Cheeks, Nose &amp; Jaw (425)</span>
+              </label>
             </div>
           </fieldset>
         </section>
@@ -164,8 +229,8 @@
           <h2 id="hud-heading">Telemetry</h2>
           <dl class="hud-grid">
             <div class="hud-item">
-              <dt>Connection</dt>
-              <dd id="hud-connection" data-state="disconnected">Disconnected</dd>
+              <dt>Status</dt>
+              <dd id="hud-status" data-state="loading">Loading</dd>
             </div>
             <div class="hud-item">
               <dt>Face</dt>

@@ -1,4 +1,10 @@
-# Local environments, caches, and machine-specific config
+# Node / Vite client-side build artifacts & optional local model overrides
+node_modules/
+dist/
+.vite/
+public/models/
+
+# Local Python environments, caches, and machine-specific config
 .venv/
 .cache/
 .pytest_cache/
@@ -7,7 +13,7 @@ __pycache__/
 *.py[cod]
 webcam_config.bat
 
-# Downloaded upstream sayakaaiart/gnm-v4-lite runtime & model files (restored by configure.bat)
+# Local upstream sayakaaiart/gnm-v4-lite runtime & model binaries (fetched in-browser via HF CDN)
 NOTICE
 README.ja.md
 config.json
